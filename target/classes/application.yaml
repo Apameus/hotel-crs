@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: hotel-reservation-system
+  profiles.default: local
+
+dynamodb:
+  roomPriceTable: "RoomPriceTable"
+  roomAvailabilityTable: "RoomAvailabilityTable"
+  roomReservationTable: "RoomReservationTable"
+  hotelRoomTable: "HotelRoomTable"

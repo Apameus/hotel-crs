@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DeveloperToolsToolWindowSettingsV1" lastSelectedContentNodeId="jwt-encoder-decoder" pluginVersion="7.1.0">
+    <developerToolsConfigurations>
+      <developerToolConfiguration developerToolId="jwt-encoder-decoder" id="cea710d5-5e57-4431-9913-5484a0ee40d2" name="Workbench">
+        <properties>
+          <property key="headerText" type="INPUT" value="kotlin.String|{&#10;  &quot;alg&quot;: &quot;HS256&quot;,&#10;  &quot;typ&quot;: &quot;JWT&quot;&#10;}" />
+          <property key="payloadText" type="INPUT" value="kotlin.String|{&#10;  &quot;iss&quot;: &quot;HOTEL-JWT-SERVICE&quot;,&#10;  &quot;exp&quot;: 1782141066,&#10;  &quot;sub&quot;: &quot;11c72eab-1a35-411f-a372-9e5a0ed5e3d5&quot;,&#10;  &quot;role&quot;: &quot;GUEST&quot;&#10;}" />
+          <property key="encodedText" type="INPUT" value="kotlin.String|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIT1RFTC1KV1QtU0VSVklDRSIsImV4cCI6MTc4MjE0MTA2Niwic3ViIjoiMTFjNzJlYWItMWEzNS00MTFmLWEzNzItOWU1YTBlZDVlM2Q1Iiwicm9sZSI6IkdVRVNUIn0.MXnKhCcmVopsXzALOkCJ7GsWqVMfwf3_gH_-pghTdO8" />
+        </properties>
+      </developerToolConfiguration>
+    </developerToolsConfigurations>
+  </component>
+</project>
