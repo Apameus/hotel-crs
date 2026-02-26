@@ -37,7 +37,7 @@ public final class ReservationServiceImpl implements ReservationService {
         }
 
         if (!datesAreValid(createReservationDTO.checkIn(), createReservationDTO.checkOut())){
-            LOGGER.warn("Invalid date check in date or check out date");
+            LOGGER.warn("Invalid dates: check in {}, check out {}", createReservationDTO.checkIn(), createReservationDTO.checkOut());
             return Optional.empty();
         }
 
@@ -50,6 +50,7 @@ public final class ReservationServiceImpl implements ReservationService {
         } catch (ReservationConflictException e) {
             LOGGER.warn("Conflict on reservation with id {}, error {}", reservationID, e.getMessage());
             paymentService.cancelPayment(paymentIntentId);
+            throw e;
         }
 
         //todo: Update Read-Model

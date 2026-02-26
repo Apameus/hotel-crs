@@ -11,7 +11,7 @@ public interface ReservationRepository {
 
     void createReservation(UUID reservationID, UUID guestId, UUID hotelId, LocalDate checkIn,
                            LocalDate checkOut, ReservationStatus reservationStatus, String paymentIntentId,
-                           int paymentExpiryWindowInMinutes, String idempotencyKey);
+                           int paymentExpiryWindowInMinutes, String idempotencyKey) throws ReservationConflictException;
 
     void cancelReservation(UUID reservationId);
 }
