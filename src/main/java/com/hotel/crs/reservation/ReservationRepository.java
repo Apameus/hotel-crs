@@ -1,17 +1,21 @@
 package com.hotel.crs.reservation;
 
-import java.time.LocalDate;
+import com.hotel.crs.NotFoundException;
+
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface ReservationRepository {
+
     Optional<Reservation> getReservationById(UUID reservationId);
+    Optional<Reservation> getReservationByIdempotencyKey(String idempotencyKey);
 
-    Optional<Reservation> findReservationWithIdempotencyKey(String idempotencyKey);
+    void createReservation(Reservation reservation, String idempotencyKey) throws ReservationConflictException;
+    void cancelReservation(Reservation reservation) throws NotFoundException;
 
-    void createReservation(UUID reservationID, UUID guestId, UUID hotelId, LocalDate checkIn,
-                           LocalDate checkOut, ReservationStatus reservationStatus, String paymentIntentId,
-                           int paymentExpiryWindowInMinutes, String idempotencyKey) throws ReservationConflictException;
+    void updateReservationStatus(UUID reservationId, ReservationStatus newStatus, ReservationStatus expectedStatus) throws NotFoundException, ReservationStatusException;
 
-    void cancelReservation(UUID reservationId);
+    void claimIdempotencyKey(String idempotencyKey, UUID reservationId, Instant expiration) throws IdempotentOperationException;
+    Optional<IdempotencyStatus> getIdempotencyStatus(String idempotencyKey);
 }

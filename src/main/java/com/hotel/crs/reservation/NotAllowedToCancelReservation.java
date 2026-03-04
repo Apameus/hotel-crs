@@ -1,6 +1,10 @@
 package com.hotel.crs.reservation;
 
-public final class NotAllowedToCancelReservation extends RuntimeException {
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(value = HttpStatus.CONFLICT)
+public final class NotAllowedToCancelReservation extends Exception {
     private final ReservationStatus status;
     public NotAllowedToCancelReservation(String message, ReservationStatus status) {
         super(message);

@@ -1,16 +1,14 @@
 package com.hotel.crs.reservation;
 
 import com.hotel.crs.payment.PaymentService;
+import com.hotel.crs.room.RoomPricingService;
 import com.hotel.crs.room.RoomType;
 import org.instancio.Instancio;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,75 +28,76 @@ public final class ReservationServiceUnitTest {
     void setup() {
         paymentService = Mockito.mock(PaymentService.class);
         reservationRepository = Mockito.mock(ReservationRepository.class);
-        reservationService = new ReservationServiceImpl(paymentService, reservationRepository);
+        RoomPricingService roomPricingService = Mockito.mock(RoomPricingService.class);
+        reservationService = new ReservationService(reservationRepository, paymentService, roomPricingService);
     }
 
     @Test
     @DisplayName("Create reservation test")
-    void createReservationTest() {
-        CreateReservationDTO dto =
-                new CreateReservationDTO(UUID.randomUUID(), UUID.randomUUID(), RoomType.STANDARD,
+    void createReservationTest() throws ReservationConflictException {
+        CreateReservationRequest dto =
+                new CreateReservationRequest(UUID.randomUUID(), UUID.randomUUID(), RoomType.STANDARD,
                         LocalDate.now(), LocalDate.now().plusDays(5));
 
         String idempotencyKey = createIdempotencyKey(dto);
-        when(reservationRepository.findReservationWithIdempotencyKey(idempotencyKey)).thenReturn(Optional.empty());
+        when(reservationRepository.getReservationByIdempotencyKey(idempotencyKey)).thenReturn(Optional.empty());
 
         String paymentIntent = "Payment_intent_example";
         when(paymentService.createPayment(eq(dto.guestId()), any(UUID.class), eq(idempotencyKey))).thenReturn(paymentIntent);
 
-        Optional<String> returnedPaymentIntent = reservationService.createReservation(dto);
+        Optional<CreateReservationResponse> response = reservationService.createReservation(dto);
 
-        assertThat(returnedPaymentIntent).isNotEmpty();
-        assertThat(returnedPaymentIntent.get()).isEqualTo(paymentIntent);
+        assertThat(response).isNotEmpty();
+        assertThat(response.get().paymentIntentId()).isEqualTo(paymentIntent);
     }
 
     @Test
     @DisplayName("Create reservation with already existing idempotency key")
-    void createReservationWithAlreadyExistingIdempotencyKey() {
-        CreateReservationDTO dto =
-                new CreateReservationDTO(UUID.randomUUID(), UUID.randomUUID(), RoomType.STANDARD,
+    void createReservationWithAlreadyExistingIdempotencyKey() throws ReservationConflictException {
+        CreateReservationRequest request =
+                new CreateReservationRequest(UUID.randomUUID(), UUID.randomUUID(), RoomType.STANDARD,
                         LocalDate.now(), LocalDate.now().plusDays(5));
 
-        String idempotencyKey = createIdempotencyKey(dto);
+        String idempotencyKey = createIdempotencyKey(request);
         Reservation reservation = Instancio.create(Reservation.class);
 
-        when(reservationRepository.findReservationWithIdempotencyKey(idempotencyKey)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.getReservationByIdempotencyKey(idempotencyKey)).thenReturn(Optional.of(reservation));
 
-        Optional<String> returnedPaymentIntent = reservationService.createReservation(dto);
-        assertThat(returnedPaymentIntent).isNotEmpty();
-        assertThat(returnedPaymentIntent.get()).isEqualTo(reservation.payment_intent_id());
+        Optional<CreateReservationResponse> reseponse = reservationService.createReservation(request);
+        assertThat(reseponse).isNotEmpty();
+        assertThat(reseponse.get().paymentIntentId()).isEqualTo(reservation.paymentIntentId());
     }
 
     @Test
     @DisplayName("Create reservation with invalid dates")
-    void createReservationWithInvalidDates() {
-        CreateReservationDTO dto =
-                new CreateReservationDTO(UUID.randomUUID(), UUID.randomUUID(), RoomType.STANDARD,
+    void createReservationWithInvalidDates() throws ReservationConflictException {
+        CreateReservationRequest dto =
+                new CreateReservationRequest(UUID.randomUUID(), UUID.randomUUID(), RoomType.STANDARD,
                         LocalDate.now(), LocalDate.now().minusDays(5));
 
-        when(reservationRepository.findReservationWithIdempotencyKey(anyString())).thenReturn(Optional.empty());
+        when(reservationRepository.getReservationByIdempotencyKey(anyString())).thenReturn(Optional.empty());
         assertThat(reservationService.createReservation(dto)).isEmpty();
     }
 
     @Test
     @DisplayName("Create collision reservation should result in exception")
-    void createCollisionReservationShouldResultInException() {
-        CreateReservationDTO dto = Instancio.create(CreateReservationDTO.class);
+    void createCollisionReservationShouldResultInException() throws ReservationConflictException, IdempotentOperationException {
+        CreateReservationRequest createReservationRequest = Instancio.create(CreateReservationRequest.class);
 
         String paymentIntent = "Payment_intent_example";
         when(paymentService.createPayment(any(), any(UUID.class), any())).thenReturn(paymentIntent);
 
         doThrow(ReservationConflictException.class)
                 .when(reservationRepository)
-                .createReservation(any(), any(), any(), any(), any(), any(), any(), anyInt(), any());
+                .createReservation(any(Reservation.class), anyString());
 
-        assertThrows(ReservationConflictException.class, () -> reservationService.createReservation(dto));
+        assertThrows(ReservationConflictException.class, () -> reservationService.createReservation(createReservationRequest));
 
         verify(paymentService, times(1)).cancelPayment(paymentIntent);
     }
 
     @Test
-    @DisplayName("Cancel an reservation in check in status should throw exception")
+    @DisplayName("Cancel an reservation after confirmed status should throw exception")
     void cancelAnReservationInCheckInStatusShouldThrowException() {
         UUID reservationId = UUID.randomUUID();
 
@@ -120,11 +119,11 @@ public final class ReservationServiceUnitTest {
     }
 
 
-    private String createIdempotencyKey(CreateReservationDTO createReservationDTO) {
-        return createReservationDTO.guestId() + " - " +
-                createReservationDTO.hotelId() + " - " +
-                createReservationDTO.roomType() + " - " +
-                createReservationDTO.checkIn() + " - " +
-                createReservationDTO.checkOut();
+    private String createIdempotencyKey(CreateReservationRequest createReservationRequest) {
+        return createReservationRequest.guestId() + " - " +
+                createReservationRequest.hotelId() + " - " +
+                createReservationRequest.roomType() + " - " +
+                createReservationRequest.checkIn() + " - " +
+                createReservationRequest.checkOut();
     }
 }

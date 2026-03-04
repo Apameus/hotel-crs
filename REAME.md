@@ -279,6 +279,19 @@ Recommended GSIs:
 
 ---
 
+### Table: `reservation_idempotency`
+
+**Partition Key (PK):** `IDEMPOTENCY#key`
+**Sort Key (SK):** `CREATE_RESERVATION`
+
+Attributes:
+
+* `reservation_id`
+* `created_at`
+* `ttl`
+
+---
+
 ### Table: `reservation_outbox`
 
 **Partition Key (PK):** `event_id`

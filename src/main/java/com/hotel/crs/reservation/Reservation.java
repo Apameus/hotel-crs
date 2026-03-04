@@ -1,9 +1,10 @@
 package com.hotel.crs.reservation;
 
-import java.sql.Timestamp;
+import com.hotel.crs.room.RoomType;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public record Reservation(UUID reservation_id, UUID guest_id, UUID hotel_id, LocalDate check_in, LocalDate check_out,
-                          ReservationStatus status, long totalPrice, String payment_intent_id, Timestamp expiresAt, String idempotencyKey) {
+public record Reservation(UUID reservationId, UUID guestId, UUID hotelId, RoomType roomType, LocalDate checkIn, LocalDate checkOut,
+                          ReservationStatus status, long totalPrice, String paymentIntentId, Instant paymentExpiration) {
 }
