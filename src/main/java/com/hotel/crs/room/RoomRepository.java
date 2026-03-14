@@ -6,6 +6,6 @@ import java.util.UUID;
 
 public interface RoomRepository {
     void createRoom(Room room);
-    void createRoomInventory(Room room, LocalDate date, int totalInventory, int availableInventory);
+    void createRoomInventory(UUID hotelId, RoomType roomType, LocalDate date, long finalDailyPrice, int totalInventory, int availableInventory);
     Optional<Integer> getRoomAvailableInventory(UUID hotelId, RoomType roomType, LocalDate date);
 }

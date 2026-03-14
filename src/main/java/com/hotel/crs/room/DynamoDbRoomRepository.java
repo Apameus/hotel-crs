@@ -33,24 +33,24 @@ public class DynamoDbRoomRepository implements RoomRepository {
         // Keys: HOTEL#id#ROOM#type | METADATA
         item.put("PK", AttributeValue.fromS("HOTEL#" + room.hotelId() + "#ROOM#" + room.type()));
         item.put("SK", AttributeValue.fromS("METADATA"));
-        item.put("base_price", AttributeValue.fromN(String.valueOf(room.basePrice())));
-        item.put("capacity", AttributeValue.fromN(String.valueOf(room.capacity())));
+        item.put("base_price", AttributeValue.fromN(String.valueOf(room.price())));
 
         putToDynamo(item);
     }
 
     @Override
-    public void createRoomInventory(Room room, LocalDate date, int totalInventory, int availableInventory) {
+    public void createRoomInventory(UUID hotelId, RoomType roomType, LocalDate date, long finalDailyPrice, int totalInventory, int availableInventory) {
         Map<String, AttributeValue> item = new HashMap<>();
+
 
         String dateStr = dateFormat.format(date);
 
         // Keys: HOTEL#id#ROOM#type | DATE#date
-        item.put("PK", AttributeValue.fromS("HOTEL#" + room.hotelId() + "#ROOM#" + room.type()));
+        item.put("PK", AttributeValue.fromS("HOTEL#" + hotelId + "#ROOM#" + roomType));
         item.put("SK", AttributeValue.fromS("DATE#" + dateStr));
         item.put("available_inventory", AttributeValue.fromN(String.valueOf(availableInventory)));
         item.put("total_inventory", AttributeValue.fromN(String.valueOf(totalInventory)));
-        item.put("final_price", AttributeValue.fromN(String.valueOf(room.basePrice()))); //TODO: What if a Price Override already exists ?
+        item.put("final_price", AttributeValue.fromN(String.valueOf(finalDailyPrice)));
 
         putToDynamo(item);
     }
@@ -77,9 +77,6 @@ public class DynamoDbRoomRepository implements RoomRepository {
 
         return Optional.of(Integer.parseInt(availableInventory.n()));
     }
-
-
-
 
 
     // ************************** HELPERS **************************

@@ -41,6 +41,10 @@ public final class RoomController {
             LOGGER.warn("Min price should be greater than max price. Returning BAD_REQUEST.");
             return ResponseEntity.badRequest().build();
         }
+        if (checkIn.isAfter(checkOut)){
+            LOGGER.warn("checkIn is after checkOut. Returning BAD_REQUEST.");
+            return ResponseEntity.badRequest().build();
+        }
         pageSize = pageSize == null ? defaultPageSize : Math.max(pageSize, maxPageSize);
 
         SearchAvailableRoomFilter filter = new SearchAvailableRoomFilter(hotelId, roomType, checkIn, checkOut, minDailyPrice, maxDailyPrice);

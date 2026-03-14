@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public final class ReservationService {
+public class ReservationService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ReservationService.class.getName());
     private final ReservationRepository reservationRepository;
     private final PaymentService paymentService;

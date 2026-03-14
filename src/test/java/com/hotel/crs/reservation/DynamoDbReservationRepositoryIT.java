@@ -1,6 +1,6 @@
 package com.hotel.crs.reservation;
 
-import com.hotel.crs.config.AwsConfig;
+import com.hotel.crs.infra.FullDatabaseSetup;
 import com.hotel.crs.room.DynamoDbRoomRepository;
 import com.hotel.crs.room.Room;
 import com.hotel.crs.room.RoomRepository;
@@ -11,44 +11,23 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.ComposeContainer;
-import org.testcontainers.containers.ContainerState;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.lifecycle.Startables;
 
-import java.io.File;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static java.lang.Thread.sleep;
+import static java.time.Instant.now;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.instancio.Select.field;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK, classes = {DynamoDbReservationRepository.class, DynamoDbRoomRepository.class, AwsConfig.class})
-public class DynamoDbReservationRepositoryIT {
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+public class DynamoDbReservationRepositoryIT extends FullDatabaseSetup {
     private static final Room ROOM = Instancio.create(Room.class);
     @Autowired DynamoDbReservationRepository reservationRepository;
     @Autowired DynamoDbRoomRepository roomRepository;
     @Value("${dynamodb.table-name}") String tableName;
-
-    @Container
-    static final ComposeContainer COMPOSE_CONTAINER = new ComposeContainer(new File("docker-compose.yaml"));
-
-    @DynamicPropertySource
-    static void dynamicProperties(DynamicPropertyRegistry registry) {
-        Startables.deepStart(COMPOSE_CONTAINER);
-        ContainerState container = COMPOSE_CONTAINER.getContainerByServiceName("dynamodb").orElseThrow();
-        assertDoesNotThrow(() -> sleep(3000));
-        registry.add("dynamodb.endpoint", () -> "http://" + container.getHost() + ":" + container.getBoundPortNumbers().getFirst());
-    }
-
 
     @BeforeAll
     static void setUp(@Autowired RoomRepository roomRepository) {
@@ -63,7 +42,7 @@ public class DynamoDbReservationRepositoryIT {
         LocalDate checkOut = LocalDate.now().plusDays(2);
 
         List<LocalDate> reservationDates = checkIn.datesUntil(checkOut).toList();
-        reservationDates.forEach( d -> roomRepository.createRoomInventory(ROOM, d, totalInventory, 5));
+        reservationDates.forEach( d -> roomRepository.createRoomInventory(ROOM.hotelId(), ROOM.type(), d, 1000, totalInventory, 5));
 
         Reservation reservation = createReservation(checkIn, checkOut);
         String idempotencyKey = createIdempotencyKey(reservation);
@@ -91,9 +70,9 @@ public class DynamoDbReservationRepositoryIT {
         LocalDate dateWithZeroInventory = LocalDate.now().plusDays(2);
         LocalDate checkOut = LocalDate.now().plusDays(3);
 
-        roomRepository.createRoomInventory(ROOM, checkIn, 2, 2);
-        roomRepository.createRoomInventory(ROOM, dateWithZeroInventory, 2, 0);
-        roomRepository.createRoomInventory(ROOM, checkOut, 2, 1);
+        roomRepository.createRoomInventory(ROOM.hotelId(), ROOM.type(), checkIn, 1000, 2, 2);
+        roomRepository.createRoomInventory(ROOM.hotelId(), ROOM.type(), dateWithZeroInventory,1000, 2, 0);
+        roomRepository.createRoomInventory(ROOM.hotelId(), ROOM.type(), checkOut, 1000, 2, 1);
 
         Reservation reservation = createReservation(checkIn, checkOut);
         String idempotencyKey = createIdempotencyKey(reservation);
@@ -102,18 +81,16 @@ public class DynamoDbReservationRepositoryIT {
     }
 
     @Test
-    @DisplayName("Create double-reservation should be handled as idempotent")
-    void createDoubleReservationShouldBeHandledAsIdempotent() {
-        int totalInventory = 5;
+    @DisplayName("Claiming the same idempotency key more than once should result in Exception")
+    void claimingTheSameIdempotencyKeyMoreThanOnceShouldResultInException() {
         LocalDate checkIn = LocalDate.now();
         LocalDate checkOut = LocalDate.now().plusDays(2);
-
-        List<LocalDate> reservationDates = checkIn.datesUntil(checkOut).toList();
-        reservationDates.forEach( d -> roomRepository.createRoomInventory(ROOM, d, totalInventory, 5));
 
         Reservation reservation = createReservation(checkIn, checkOut);
         String idempotencyKey = createIdempotencyKey(reservation);
 
+        assertDoesNotThrow(() -> reservationRepository.claimIdempotencyKey(idempotencyKey, reservation.reservationId(), now().plusSeconds(10)));
+        assertThrows(IdempotentOperationException.class, () -> reservationRepository.claimIdempotencyKey(idempotencyKey, reservation.reservationId(), now().plusSeconds(10)));
 
     }
 
@@ -124,7 +101,7 @@ public class DynamoDbReservationRepositoryIT {
         String idempotencyKey = createIdempotencyKey(reservation);
         assertDoesNotThrow(() -> reservationRepository.claimIdempotencyKey(idempotencyKey, reservation.reservationId(), reservation.paymentExpiration()));
 
-        reservation.checkIn().datesUntil(reservation.checkOut()).forEach( d -> roomRepository.createRoomInventory(ROOM, d, 5, 5));
+        reservation.checkIn().datesUntil(reservation.checkOut()).forEach( d -> roomRepository.createRoomInventory(ROOM.hotelId(), ROOM.type(), d, 1000, 5, 5));
 
         assertDoesNotThrow(() -> reservationRepository.createReservation(reservation,  idempotencyKey));
         assertDoesNotThrow(() -> reservationRepository.cancelReservation(reservation));
@@ -138,6 +115,7 @@ public class DynamoDbReservationRepositoryIT {
     private static Reservation createReservation(LocalDate checkIn, LocalDate checkOut) {
         return Instancio.of(Reservation.class)
                 .set(field(Reservation::hotelId), ROOM.hotelId())
+                .set(field(Reservation::roomType), ROOM.type())
                 .set(field(Reservation::checkIn), checkIn)
                 .set(field(Reservation::checkOut), checkOut)
                 .set(field(Reservation::status), ReservationStatus.PENDING_PAYMENT)

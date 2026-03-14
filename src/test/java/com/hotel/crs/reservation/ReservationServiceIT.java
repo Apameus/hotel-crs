@@ -1,5 +1,6 @@
 package com.hotel.crs.reservation;
 
+import com.hotel.crs.infra.FullDatabaseSetup;
 import com.hotel.crs.payment.PaymentService;
 import com.hotel.crs.room.Room;
 import com.hotel.crs.room.RoomPricingService;
@@ -8,37 +9,23 @@ import org.instancio.Instancio;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.testcontainers.containers.ComposeContainer;
-import org.testcontainers.containers.ContainerState;
-import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.lifecycle.Startables;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
-
-import java.io.File;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
-
 import static com.hotel.crs.reservation.ReservationStatus.*;
-import static java.lang.Thread.sleep;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.instancio.Select.field;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-@Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-public class ReservationServiceIT {
+public class ReservationServiceIT extends FullDatabaseSetup {
     private static final Room ROOM = Instancio.create(Room.class);
 
     @Autowired ReservationService reservationService;
@@ -47,22 +34,11 @@ public class ReservationServiceIT {
     @Autowired RoomPricingService roomPricingService;
     @Autowired DynamoDbClient dynamoDbClient;
 
-    @Container
-    static final ComposeContainer COMPOSE_CONTAINER = new ComposeContainer(new File("docker-compose.yaml"));
-
-    @DynamicPropertySource
-    static void dynamicProperties(DynamicPropertyRegistry registry) {
-        Startables.deepStart(COMPOSE_CONTAINER);
-        ContainerState container = COMPOSE_CONTAINER.getContainerByServiceName("dynamodb").orElseThrow();
-        assertDoesNotThrow(() -> sleep(3000));
-        registry.add("dynamodb.endpoint", () -> "http://" + container.getHost() + ":" + container.getBoundPortNumbers().getFirst());
-    }
-
     @BeforeAll
     static void setup(@Autowired RoomRepository roomRepository) {
         roomRepository.createRoom(ROOM);
-        roomRepository.createRoomInventory(ROOM, LocalDate.now(), 5, 5);
-        roomRepository.createRoomInventory(ROOM, LocalDate.now().plusDays(1), 5, 5);
+        roomRepository.createRoomInventory(ROOM.hotelId(), ROOM.type(), LocalDate.now(), 1000,5, 5);
+        roomRepository.createRoomInventory(ROOM.hotelId(), ROOM.type(), LocalDate.now().plusDays(1), 1000, 5, 5);
     }
 
     @Test
