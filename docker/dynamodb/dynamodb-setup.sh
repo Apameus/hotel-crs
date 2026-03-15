@@ -1,6 +1,6 @@
 sleep 3
 
-TABLE_NAME="HotelCRS"
+TABLE_NAME="hotel-crs"
 
 aws dynamodb create-table \
   --table-name $TABLE_NAME \

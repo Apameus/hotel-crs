@@ -1,37 +1,38 @@
 services:
-  dynamodb:
-    image: "amazon/dynamodb-local:latest"
-    ports:
-      - "8000:8000"
-    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
-    networks:
-      default:
-
-  dynamodb-setup:
-    image: amazon/aws-cli
-    environment:
-      AWS_ACCESS_KEY_ID: dummy
-      AWS_SECRET_ACCESS_KEY: dummy
-      AWS_REGION: eu-north-1
-      AWS_ENDPOINT_URL_DYNAMODB: http://dynamodb:8000
-    volumes:
-      - ./docker/dynamodb:/main
-    entrypoint: sh
-    command: /main/dynamodb-setup.sh
-    depends_on:
-      - dynamodb
-    networks:
-      default:
 
   mysql:
-    image: mysql:9.6.0
+    image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: password
       MYSQL_DATABASE: hotel
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: password
     ports:
       - "3306:3306"
     volumes:
       - ./docker/mysql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: "mysqladmin ping -h localhost -u test -ptest"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
 
-networks:
-  default:
+
+  localstack:
+    image: localstack/localstack:4.0
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: dynamodb, sqs
+      AWS_DEFAULT_REGION: eu-north-1
+      DEBUG: 1
+    volumes:
+      - "./docker/aws/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh"
+#      - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: "curl -fsS http://localhost:4566/_localstack/init/ready | grep SUCCESSFUL"
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

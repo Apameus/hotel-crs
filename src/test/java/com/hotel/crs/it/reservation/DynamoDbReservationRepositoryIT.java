@@ -1,6 +1,7 @@
-package com.hotel.crs.reservation;
+package com.hotel.crs.it.reservation;
 
-import com.hotel.crs.infra.FullDatabaseSetup;
+import com.hotel.crs.it.AbstractIntegrationTest;
+import com.hotel.crs.reservation.*;
 import com.hotel.crs.room.DynamoDbRoomRepository;
 import com.hotel.crs.room.Room;
 import com.hotel.crs.room.RoomRepository;
@@ -23,11 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-public class DynamoDbReservationRepositoryIT extends FullDatabaseSetup {
+public class DynamoDbReservationRepositoryIT extends AbstractIntegrationTest {
     private static final Room ROOM = Instancio.create(Room.class);
-    @Autowired DynamoDbReservationRepository reservationRepository;
+    @Autowired
+    DynamoDbReservationRepository reservationRepository;
     @Autowired DynamoDbRoomRepository roomRepository;
-    @Value("${dynamodb.table-name}") String tableName;
+    @Value("${aws.dynamodb.table-name}") String tableName;
 
     @BeforeAll
     static void setUp(@Autowired RoomRepository roomRepository) {

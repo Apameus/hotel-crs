@@ -1,6 +1,7 @@
-package com.hotel.crs.room;
+package com.hotel.crs.it.room;
 
-import com.hotel.crs.infra.FullDatabaseSetup;
+import com.hotel.crs.it.AbstractIntegrationTest;
+import com.hotel.crs.room.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-public final class SqlAvailableRoomRepositoryIT extends FullDatabaseSetup {
+public final class SqlAvailableRoomRepositoryIT extends AbstractIntegrationTest {
     @Autowired
     SqlAvailableRoomRepository sqlAvailableRoomRepository;
 
@@ -29,7 +30,6 @@ public final class SqlAvailableRoomRepositoryIT extends FullDatabaseSetup {
         addRoomAvailability(hotelId, RoomType.DELUXE, firstOperationalDate, lastOperationalDate);
         addRoomAvailability(hotelId, RoomType.STANDARD, firstOperationalDate, lastOperationalDate);
         addRoomAvailability(hotelId, RoomType.SUITE, firstOperationalDate, lastOperationalDate);
-
 
         List<Room> availableRooms = sqlAvailableRoomRepository.getAvailableRoomsWithConditions(
                 hotelId,

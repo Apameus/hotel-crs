@@ -20,7 +20,7 @@ public class DynamoDbRoomRepository implements RoomRepository {
     private final String tableName;
     private final DateTimeFormatter dateFormat;
 
-    public DynamoDbRoomRepository(DynamoDbClient dynamoDbClient, @Value("${dynamodb.table-name}") String tableName) {
+    public DynamoDbRoomRepository(DynamoDbClient dynamoDbClient, @Value("${aws.dynamodb.table-name}") String tableName) {
         this.dynamoDbClient = dynamoDbClient;
         this.tableName = tableName;
         dateFormat = DateTimeFormatter.ISO_LOCAL_DATE;

@@ -1,7 +1,8 @@
-package com.hotel.crs.reservation;
+package com.hotel.crs.it.reservation;
 
-import com.hotel.crs.infra.FullDatabaseSetup;
+import com.hotel.crs.it.AbstractIntegrationTest;
 import com.hotel.crs.payment.PaymentService;
+import com.hotel.crs.reservation.*;
 import com.hotel.crs.room.Room;
 import com.hotel.crs.room.RoomPricingService;
 import com.hotel.crs.room.RoomRepository;
@@ -9,13 +10,15 @@ import org.instancio.Instancio;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+
 import static com.hotel.crs.reservation.ReservationStatus.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -25,11 +28,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-public class ReservationServiceIT extends FullDatabaseSetup {
+public class ReservationServiceIT extends AbstractIntegrationTest {
     private static final Room ROOM = Instancio.create(Room.class);
 
-    @Autowired ReservationService reservationService;
-    @Autowired ReservationRepository reservationRepository;
+    @Autowired
+    ReservationService reservationService;
+    @Autowired
+    ReservationRepository reservationRepository;
     @MockitoBean PaymentService paymentService;
     @Autowired RoomPricingService roomPricingService;
     @Autowired DynamoDbClient dynamoDbClient;

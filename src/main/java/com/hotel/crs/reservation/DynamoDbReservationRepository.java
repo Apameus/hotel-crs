@@ -22,7 +22,7 @@ public class DynamoDbReservationRepository implements ReservationRepository {
     private final DynamoDbClient dynamoDbClient;
     private final String tableName;
 
-    public DynamoDbReservationRepository(DynamoDbClient dynamoDbClient, @Value("${dynamodb.table-name}") String tableName) {
+    public DynamoDbReservationRepository(DynamoDbClient dynamoDbClient, @Value("${aws.dynamodb.table-name}") String tableName) {
         this.dynamoDbClient = dynamoDbClient;
         this.tableName = tableName;
     }
