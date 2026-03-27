@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>hotel.crs</groupId>
+        <artifactId>hotel-crs</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>hotel-management-common</artifactId>
+
+    <properties>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <skip.jooq.generation>false</skip.jooq.generation>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.jooq</groupId>
+                <artifactId>jooq-codegen-maven</artifactId>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skip.jooq.generation}</skip>
+                            <jdbc>
+                                <url>jdbc:mysql://127.0.0.1:3306/hotel</url>
+                                <user>root</user>
+                                <password>password</password>
+                            </jdbc>
+                            <generator>
+                                <database>
+                                    <inputSchema>hotel</inputSchema>
+                                    <forcedTypes>
+                                        <forceType>
+                                            <name>UUID</name>
+                                            <includeTypes>CHAR\(36\)</includeTypes>
+                                        </forceType>
+                                    </forcedTypes>
+                                </database>
+                                <target>
+                                    <packageName>com.hotel.crs.sql</packageName>
+                                    <directory>target/generated-sources/jooq</directory>
+                                </target>
+                            </generator>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+
+</project>

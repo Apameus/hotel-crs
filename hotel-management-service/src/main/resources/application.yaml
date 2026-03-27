@@ -1,0 +1,11 @@
+aws:
+  endpoint: http://localhost:4566
+
+  dynamodb:
+    table-name: hotel-crs
+
+  sqs:
+    reservation-events-queue: reservation-events
+
+reservation:
+  payment-expiration-minutes: 10

@@ -28,7 +28,6 @@ services:
       DEBUG: 1
     volumes:
       - "./docker/aws/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh"
-#      - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
     healthcheck:
       test: "curl -fsS http://localhost:4566/_localstack/init/ready | grep SUCCESSFUL"
