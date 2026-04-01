@@ -25,11 +25,12 @@ The Data Hydrator is the internal asynchronous component of **Hotel CRS** that c
 
 ## Projection Flow
 
-The current architecture uses **Amazon SQS** as the transport layer between write-side services and the Data Hydrator.
+The current architecture uses two **Amazon SQS** queues as the transport layer between write-side services and the Data Hydrator:
+an **SQS FIFO** queue for the main domain events and a **standard SQS** queue specifically for `RESERVATION_CREATED` events.
 
 ### Flow
 1. A write-side operation succeeds in the authoritative service
-2. A projection or workflow event is published to **Amazon SQS**
+2. A projection or workflow event is published to the appropriate **Amazon SQS** queue
 3. The Data Hydrator consumes the message
 4. The Data Hydrator evaluates the current reservation or pricing state
 5. The required idempotent updates are applied to **DynamoDB** and/or **MySQL**
@@ -48,7 +49,8 @@ The current architecture uses **Amazon SQS** as the transport layer between writ
 
 ### ReservationCreated
 
-When a reservation is requested through the [**Hotel Management Service**](hotel-management-service.md), a `RESERVATION_CREATED` message is published to the Data Hydrator queue with a **10-minute delay** that matches the payment expiration window.
+When a reservation is requested through the [**Hotel Management Service**](hotel-management-service.md), 
+a `RESERVATION_CREATED` message is published to the **standard SQS** queue with a 'DelaySeconds' equal to the payment expiration.
 
 When the Data Hydrator receives this event, it performs the following steps:
 

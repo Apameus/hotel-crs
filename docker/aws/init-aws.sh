@@ -1,10 +1,23 @@
 #!/bin/bash
 TABLE_NAME="hotel-crs"
-QUEUE_NAME="reservation-events"
+MAIN_QUEUE_NAME="hotel-crs-domain-events.fifo"
+RESERVATION_CREATED_EVENTS_QUEUE_NAME="reservation-created"
 
 echo "Initializing LocalStack AWS resources..."
 
-awslocal sqs create-queue --queue-name $QUEUE_NAME
+awslocal sqs create-queue \
+  --queue-name $MAIN_QUEUE_NAME \
+  --attributes '{
+    "FifoQueue":"true",
+    "ContentBasedDeduplication":"false",
+    "DeduplicationScope":"messageGroup",
+    "FifoThroughputLimit":"perMessageGroupId",
+    "ReceiveMessageWaitTimeSeconds":"20",
+    "VisibilityTimeout":"50"
+  }'
+
+awslocal sqs create-queue \
+  --queue-name "$RESERVATION_CREATED_EVENTS_QUEUE_NAME"
 
 awslocal dynamodb create-table \
   --table-name $TABLE_NAME \
