@@ -168,10 +168,10 @@ The table exists to:
 
 | Column           | Type           | Description                                                      |
 |------------------|----------------|------------------------------------------------------------------|
-| `projection_key` | `VARCHAR(150)` | Stable identifier of the logical projection effect               |
-| `event_id`       | `VARCHAR(100)` | Transport-level identifier of the event that triggered the write |
+| `projection_key` | `VARCHAR(100)` | Stable identifier of the logical projection effect               |
+| `event_id`       | `CHAR(36)`     | Transport-level identifier of the event that triggered the write |
 | `event_type`     | `VARCHAR(100)` | Type of event processed by the hydrator                          |
-| `processed_at`   | `DATETIME`     | Timestamp when the projection effect was committed               |
+| `processed_at`   | `TIMESTAMP`    | Timestamp when the projection effect was committed               |
 
 ---
 

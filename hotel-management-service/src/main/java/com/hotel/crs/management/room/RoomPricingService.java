@@ -1,5 +1,6 @@
 package com.hotel.crs.management.room;
 
+import com.hotel.crs.management.common.RoomType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

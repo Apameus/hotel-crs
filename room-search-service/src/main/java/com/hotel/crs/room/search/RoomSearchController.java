@@ -1,6 +1,7 @@
 package com.hotel.crs.room.search;
 
-import com.hotel.crs.management.room.Room;
+import com.hotel.crs.management.common.Room;
+import com.hotel.crs.management.common.RoomType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.slf4j.Logger;
@@ -33,7 +34,7 @@ public class RoomSearchController {
 
     @GetMapping("/search")
     public ResponseEntity<List<Room>> searchRooms(@RequestParam @NotNull UUID hotelId,
-                                                  @RequestParam @NotNull com.hotel.crs.management.room.RoomType roomType,
+                                                  @RequestParam @NotNull RoomType roomType,
                                                   @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkIn,
                                                   @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOut,
                                                   @RequestParam(required = false) @Positive Long minDailyPrice,

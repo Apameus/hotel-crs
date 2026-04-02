@@ -50,8 +50,7 @@ For a more detailed breakdown of the system design, see [**`architecture.md`**](
 
 ### In Progress
 
-* SQS-based projection flow
-* Basic room price engine
+* Payment module with Stripe
 * User module with JWT and RBAC
 * Kubernetes manifests
-* CI/CD pipeline
+* CI/CD pipelines

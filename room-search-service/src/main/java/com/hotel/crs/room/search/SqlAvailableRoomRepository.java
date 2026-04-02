@@ -4,14 +4,13 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
-
-import com.hotel.crs.management.room.Room;
-import com.hotel.crs.management.room.RoomType;
+import com.hotel.crs.management.common.Room;
+import com.hotel.crs.management.common.RoomType;
+import com.hotel.crs.management.common.RoomWithDates;
 import com.hotel.crs.sql.tables.records.AvailableRoomNightRecord;
 import org.jooq.*;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
-
 import static com.hotel.crs.sql.tables.AvailableRoomNight.AVAILABLE_ROOM_NIGHT;
 
 
@@ -71,12 +70,10 @@ public class SqlAvailableRoomRepository implements AvailableRoomRepository {
      * Decrements the availability count of the specified room for the given dates. Note that the end date is inclusive.
      */
     @Override
-    public void decrementRoomAvailableCount(RoomWithDates roomWithDates) {
+    public void decrementRoomAvailabilityCount(RoomWithDates roomWithDates) {
         dsl.update(AVAILABLE_ROOM_NIGHT)
                 .set(AVAILABLE_ROOM_NIGHT.AVAILABLE_COUNT, AVAILABLE_ROOM_NIGHT.AVAILABLE_COUNT.subtract(1))
-                .where(AVAILABLE_ROOM_NIGHT.HOTEL_ID.eq(roomWithDates.hotelId()))
-                .and(AVAILABLE_ROOM_NIGHT.ROOM_TYPE.eq(roomWithDates.roomType().name()))
-                .and(AVAILABLE_ROOM_NIGHT.AVAILABLE_DATE.between(roomWithDates.begin(), roomWithDates.end()))
+                .where(matchesRoomWithDates(roomWithDates))
                 .execute();
     }
 
@@ -84,12 +81,10 @@ public class SqlAvailableRoomRepository implements AvailableRoomRepository {
      * Increments the availability count of the specified room for the given dates. Note that the end date is inclusive.
      */
     @Override
-    public void incrementRoomAvailableCount(RoomWithDates roomWithDates) {
+    public void incrementRoomAvailabilityCount(RoomWithDates roomWithDates) {
         dsl.update(AVAILABLE_ROOM_NIGHT)
                 .set(AVAILABLE_ROOM_NIGHT.AVAILABLE_COUNT, AVAILABLE_ROOM_NIGHT.AVAILABLE_COUNT.add(1))
-                .where(AVAILABLE_ROOM_NIGHT.HOTEL_ID.eq(roomWithDates.hotelId()))
-                .and(AVAILABLE_ROOM_NIGHT.ROOM_TYPE.eq(roomWithDates.roomType().name()))
-                .and(AVAILABLE_ROOM_NIGHT.AVAILABLE_DATE.between(roomWithDates.begin(), roomWithDates.end()))
+                .where(matchesRoomWithDates(roomWithDates))
                 .execute();
     }
 
@@ -100,9 +95,7 @@ public class SqlAvailableRoomRepository implements AvailableRoomRepository {
     public void updateRoomPrice(RoomWithDates roomWithDates, long updatedNightlyPrice) {
         dsl.update(AVAILABLE_ROOM_NIGHT)
                 .set(AVAILABLE_ROOM_NIGHT.PRICE, updatedNightlyPrice)
-                .where(AVAILABLE_ROOM_NIGHT.HOTEL_ID.eq(roomWithDates.hotelId()))
-                .and(AVAILABLE_ROOM_NIGHT.ROOM_TYPE.eq(roomWithDates.roomType().name()))
-                .and(AVAILABLE_ROOM_NIGHT.AVAILABLE_DATE.between(roomWithDates.begin(), roomWithDates.end()))
+                .where(matchesRoomWithDates(roomWithDates))
                 .execute();
     }
 
@@ -126,5 +119,11 @@ public class SqlAvailableRoomRepository implements AvailableRoomRepository {
         //todo: consider adding "onDuplicateKeyUpdate" logic
     }
 
+    //    ***************** HELPERS *********************
+    private Condition matchesRoomWithDates(RoomWithDates roomWithDates) {
+        return AVAILABLE_ROOM_NIGHT.HOTEL_ID.eq(roomWithDates.hotelId())
+                .and(AVAILABLE_ROOM_NIGHT.ROOM_TYPE.eq(roomWithDates.roomType().name()))
+                .and(AVAILABLE_ROOM_NIGHT.AVAILABLE_DATE.between(roomWithDates.begin(), roomWithDates.end()));
+    }
 
 }

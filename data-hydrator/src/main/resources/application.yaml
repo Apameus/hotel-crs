@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/hotel
+    username: root
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jooq:
+    sql-dialect: MySQL
+
+aws:
+  endpoint: http://localhost:4566
+
+  dynamodb:
+    table-name: hotel-crs
+
+  sqs:
+    domain-events-queue: hotel-crs-domain-events.fifo
+    reservation-created-events-queue: reservation-created

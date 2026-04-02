@@ -1,22 +1,31 @@
 package com.hotel.crs.room.search;
 
 
-import com.hotel.crs.management.room.Room;
-import com.hotel.crs.management.room.RoomType;
+import com.hotel.crs.management.common.Room;
+import com.hotel.crs.management.common.RoomType;
+import com.hotel.crs.management.common.RoomWithDates;
 import com.hotel.crs.test.AbstractIntegrationTest;
+import com.hotel.crs.test.SqlRoomNightPriceAndAvailabilityRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-public final class SqlAvailabilityRoomRepositoryIT extends AbstractIntegrationTest {
+@Import(SqlRoomNightPriceAndAvailabilityRepository.class)
+public class SqlAvailableRoomRepositoryIT extends AbstractIntegrationTest {
     @Autowired
     SqlAvailableRoomRepository sqlAvailableRoomRepository;
+
+    @Autowired
+    SqlRoomNightPriceAndAvailabilityRepository roomNightProjectionProbe;
 
     static final LocalDate firstOperationalDate = LocalDate.of(2026, 6, 6);
     static final LocalDate lastOperationalDate = LocalDate.of(2026, 9, 1);
@@ -166,26 +175,37 @@ public final class SqlAvailabilityRoomRepositoryIT extends AbstractIntegrationTe
         assertThat(roomWithUpdatedPrice.getFirst().price()).isEqualTo(updatedNightlyPrice * updatedPricePeriod);
     }
 
-// NOTE: We have no way to retrieve the exact availability count,
-// therefore we can't test decrement/increment room available count methods.
-// sample test method:
 
-//    @Test
-//    @DisplayName("Decrement room availability count test")
-//    void decrementRoomAvailabilityCountTest() {
-//        UUID hotelId = UUID.randomUUID();
-//        LocalDate firstOperationalDate = LocalDate.of(2026, 6, 1);
-//        LocalDate lastOperationalDate = LocalDate.of(2026, 7, 31);
-//
-//        int initialAvailabilityCount = 5;
-//        addRoomAvailability(hotelId, RoomType.STANDARD, firstOperationalDate, lastOperationalDate, 100, initialAvailabilityCount);
-//
-//        LocalDate decrementStartDate = LocalDate.of(2026, 6, 1);
-//        LocalDate decrementEndDate = LocalDate.of(2026, 6, 29);
-//        sqlAvailableRoomRepository.decrementRoomAvailableCount(hotelId, RoomType.STANDARD, decrementStartDate, decrementEndDate);
-//
-//        //-> VALIDATE AVAILABILITY COUNT substraction
-//    }
+    @Test
+    @DisplayName("Decrement room availability count test")
+    void decrementRoomAvailabilityCountTest() {
+        UUID hotelId = UUID.randomUUID();
+        LocalDate firstOperationalDate = LocalDate.of(2026, 6, 1);
+        LocalDate lastOperationalDate = LocalDate.of(2026, 7, 31);
+
+        RoomWithDates roomWithOperationalDates = new RoomWithDates(hotelId, RoomType.STANDARD, firstOperationalDate, lastOperationalDate);
+
+        int initialAvailabilityCount = 5;
+        addRoomAvailability(hotelId, RoomType.STANDARD, firstOperationalDate, lastOperationalDate, 100, initialAvailabilityCount);
+
+        LocalDate decrementStartDate = LocalDate.of(2026, 6, 1);
+        LocalDate decrementEndDate = LocalDate.of(2026, 6, 29);
+
+        RoomWithDates roomWithDecrementedInventoryDates = new RoomWithDates(hotelId, RoomType.STANDARD, decrementStartDate, decrementEndDate);
+        sqlAvailableRoomRepository.decrementRoomAvailabilityCount(roomWithDecrementedInventoryDates);
+
+        roomNightProjectionProbe.getRoomAvailabilityCountInDateRange(roomWithOperationalDates)
+                .forEach((date, availability) -> {
+                    if (date.isEqual(decrementStartDate) || date.isEqual(decrementEndDate) ||
+                            date.isAfter(decrementStartDate) && date.isBefore(decrementEndDate)) {
+                        assertThat(availability).isEqualTo(initialAvailabilityCount - 1);
+                    }
+                    else {
+                        assertThat(availability).isEqualTo(initialAvailabilityCount);
+                    }
+                });
+
+    }
 
 
     //    ***************** HELPERS *********************

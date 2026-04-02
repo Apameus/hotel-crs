@@ -1,6 +1,7 @@
 package com.hotel.crs.room.search;
 
-import com.hotel.crs.management.room.Room;
+import com.hotel.crs.management.common.Room;
+import com.hotel.crs.management.common.RoomType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class RoomSearchService {
     private List<RoomFilterCondition> generateFilterConditions(SearchAvailableRoomFilter filter) {
         List<RoomFilterCondition> conditions = new ArrayList<>();
 
-        Optional<com.hotel.crs.management.room.RoomType> roomType = filter.roomTypeAsOptional();
+        Optional<RoomType> roomType = filter.roomTypeAsOptional();
         Optional<Long> minPrice = filter.minPriceAsOptional();
         Optional<Long> maxPrice = filter.maxPriceAsOptional();
 

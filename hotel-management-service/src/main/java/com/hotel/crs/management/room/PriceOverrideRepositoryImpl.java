@@ -1,5 +1,6 @@
 package com.hotel.crs.management.room;
 
+import com.hotel.crs.management.common.RoomType;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;

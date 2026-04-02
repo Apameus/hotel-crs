@@ -1,5 +1,7 @@
 package com.hotel.crs.management.room;
 
+import com.hotel.crs.management.common.Room;
+import com.hotel.crs.management.common.RoomType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;

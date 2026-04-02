@@ -26,6 +26,7 @@
         <module>hotel-management-service</module>
         <module>room-search-service</module>
         <module>hotel-test-common</module>
+        <module>data-hydrator</module>
     </modules>
     <scm>
         <connection/>
@@ -116,18 +117,6 @@
             <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>org.testcontainers</groupId>-->
-<!--            <artifactId>mysql</artifactId>-->
-<!--            <version>1.21.3</version>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.testcontainers</groupId>-->
-<!--            <artifactId>testcontainers-localstack</artifactId>-->
-<!--            <version>2.0.3</version>-->
-<!--            <scope>test</scope>-->
-<!--        </dependency>-->
-
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>

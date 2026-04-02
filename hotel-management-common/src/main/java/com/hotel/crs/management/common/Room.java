@@ -1,4 +1,4 @@
-package com.hotel.crs.management.room;
+package com.hotel.crs.management.common;
 
 import java.util.UUID;
 

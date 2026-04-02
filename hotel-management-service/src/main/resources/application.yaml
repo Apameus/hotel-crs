@@ -5,7 +5,8 @@ aws:
     table-name: hotel-crs
 
   sqs:
-    reservation-events-queue: reservation-events
+    domain-events-queue: hotel-crs-domain-events.fifo
+    reservation-created-events-queue: reservation-created
 
 reservation:
   payment-expiration-minutes: 10

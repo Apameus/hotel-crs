@@ -1,5 +1,7 @@
 package com.hotel.crs.management.room;
 
+import com.hotel.crs.management.common.RoomType;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
